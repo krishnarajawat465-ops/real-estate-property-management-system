@@ -1,0 +1,303 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}Find Your Dream Property{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content fade-in">
+                <h1 class="hero-title">Find Your <span>Dream</span> Property Today</h1>
+                <p class="hero-subtitle">Discover the perfect property that matches your lifestyle. Browse through
+                    thousands of listings from verified sellers.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'properties:property_list' %}" class="btn btn-gradient btn-lg">
+                        <i class="bi bi-search me-2"></i>Browse Properties
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus me-2"></i>Join Us
+                    </a>
+                    {% else %}
+                    <a href="{% url 'properties:add_property' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i>List Property
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0">
+                <div class="search-box slide-up">
+                    <h4 class="text-white mb-4"><i class="bi bi-search me-2"></i>Search Properties</h4>
+                    <form action="{% url 'properties:property_list' %}" method="get">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <input type="text" name="keyword" class="form-control"
+                                    placeholder="Enter location, title or keyword...">
+                            </div>
+                            <div class="col-md-6">
+                                <select name="city" class="form-select">
+                                    <option value="">All Cities</option>
+                                    {% for key, value in cities %}
+                                    <option value="{{ key }}">{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <select name="property_type" class="form-select">
+                                    <option value="">Property Type</option>
+                                    {% for key, value in property_types %}
+                                    <option value="{{ key }}">{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="number" name="min_price" class="form-control" placeholder="Min Price (₹)">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="number" name="max_price" class="form-control" placeholder="Max Price (₹)">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-gradient w-100 py-3">
+                                    <i class="bi bi-search me-2"></i>Search Properties
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">{{ total_properties }}+</span>
+                    <span class="stat-label">Properties Listed</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">10+</span>
+                    <span class="stat-label">Cities Covered</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">500+</span>
+                    <span class="stat-label">Happy Customers</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Expert Agents</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Property Types Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Explore by Property Type</h2>
+            <p class="section-subtitle">Find the perfect property that suits your needs</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=house" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-house"></i></div>
+                        <h5>House</h5>
+                        <p>Family Homes</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=apartment" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-building"></i></div>
+                        <h5>Apartment</h5>
+                        <p>Modern Living</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=villa" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-house-heart"></i></div>
+                        <h5>Villa</h5>
+                        <p>Luxury Homes</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=plot" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-geo-alt"></i></div>
+                        <h5>Plot</h5>
+                        <p>Land & Plots</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=commercial" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-shop"></i></div>
+                        <h5>Commercial</h5>
+                        <p>Business Space</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'properties:property_list' %}?property_type=office" class="text-decoration-none">
+                    <div class="type-card">
+                        <div class="icon"><i class="bi bi-briefcase"></i></div>
+                        <h5>Office</h5>
+                        <p>Office Space</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Properties Section -->
+{% if featured_properties %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-1">Featured Properties</h2>
+                <p class="section-subtitle mb-0">Handpicked properties for you</p>
+            </div>
+            <a href="{% url 'properties:property_list' %}" class="btn btn-gradient">
+                View All <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for property in featured_properties %}
+            <div class="col-md-6 col-lg-4">
+                <div class="property-card">
+                    <div class="card-img-wrapper">
+                        {% if property.is_featured %}
+                        <span class="badge-featured"><i class="bi bi-star-fill me-1"></i>Featured</span>
+                        {% endif %}
+                        <span class="property-type">{{ property.get_property_type_display }}</span>
+                        {% if property.main_image %}
+                        <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop"
+                            class="card-img-top" alt="{{ property.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="property-title">{{ property.title }}</h5>
+                        <p class="property-location">
+                            <i class="bi bi-geo-alt me-1"></i>{{ property.get_city_display }}
+                        </p>
+                        <div class="property-features">
+                            <span class="feature-item"><i class="bi bi-door-open"></i> {{ property.bedrooms }}
+                                Beds</span>
+                            <span class="feature-item"><i class="bi bi-droplet"></i> {{ property.bathrooms }}
+                                Baths</span>
+                            <span class="feature-item"><i class="bi bi-rulers"></i> {{ property.area }} sqft</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="property-price">{{ property.formatted_price }}</span>
+                            <a href="{% url 'properties:property_detail' property.pk %}"
+                                class="btn btn-outline-gradient btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Properties Section -->
+{% if recent_properties %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-1">Recent Listings</h2>
+                <p class="section-subtitle mb-0">Latest properties added to our platform</p>
+            </div>
+            <a href="{% url 'properties:property_list' %}" class="btn btn-gradient">
+                View All <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for property in recent_properties %}
+            <div class="col-md-6 col-lg-3">
+                <div class="property-card">
+                    <div class="card-img-wrapper">
+                        <span class="property-type">{{ property.get_property_type_display }}</span>
+                        {% if property.main_image %}
+                        <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=300&fit=crop"
+                            class="card-img-top" alt="{{ property.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="property-title">{{ property.title }}</h5>
+                        <p class="property-location">
+                            <i class="bi bi-geo-alt me-1"></i>{{ property.get_city_display }}
+                        </p>
+                        <div class="property-features">
+                            <span class="feature-item"><i class="bi bi-door-open"></i> {{ property.bedrooms }}</span>
+                            <span class="feature-item"><i class="bi bi-droplet"></i> {{ property.bathrooms }}</span>
+                            <span class="feature-item"><i class="bi bi-rulers"></i> {{ property.area }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="property-price" style="font-size: 1.2rem;">{{property.formatted_price}}</span>
+                            <a href="{% url 'properties:property_detail' property.pk %}"
+                                class="btn btn-sm btn-outline-gradient">
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-5" style="background: var(--dark-gradient);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 text-white">
+                <h2 class="fw-bold mb-3">Ready to List Your Property?</h2>
+                <p class="mb-0 opacity-75">Join thousands of sellers who trust PropertyHub to find the right buyers.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                {% if user.is_authenticated %}
+                <a href="{% url 'properties:add_property' %}" class="btn btn-gradient btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>List Your Property
+                </a>
+                {% else %}
+                <a href="{% url 'accounts:signup' %}" class="btn btn-gradient btn-lg">
+                    <i class="bi bi-person-plus me-2"></i>Get Started Free
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

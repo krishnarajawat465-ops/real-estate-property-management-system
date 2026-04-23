@@ -1,0 +1,325 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+                <p class="text-light opacity-75 mb-0">Welcome back, {{ user.first_name|default:user.username }}!</p>
+            </div>
+            <a href="{% url 'properties:add_property' %}" class="btn btn-gradient">
+                <i class="bi bi-plus-circle me-2"></i>Add New Property
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Properties</p>
+                        <h3 class="mb-0">{{ total_properties }}</h3>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Approved</p>
+                        <h3 class="mb-0">{{ approved_count }}</h3>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Pending Review</p>
+                        <h3 class="mb-0">{{ pending_count }}</h3>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Unread Inquiries</p>
+                        <h3 class="mb-0">{{ unread_inquiries }}</h3>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Chart Section -->
+        <div class="col-lg-4">
+            <div class="dashboard-card h-100">
+                <h5 class="mb-4"><i class="bi bi-pie-chart me-2 text-primary"></i>Property Status</h5>
+                <div style="height: 250px; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="row mt-4 text-center">
+                    <div class="col-4">
+                        <span class="d-inline-block rounded-circle me-1"
+                            style="width: 12px; height: 12px; background: #28a745;"></span>
+                        <small class="text-muted">Approved</small>
+                    </div>
+                    <div class="col-4">
+                        <span class="d-inline-block rounded-circle me-1"
+                            style="width: 12px; height: 12px; background: #ffc107;"></span>
+                        <small class="text-muted">Pending</small>
+                    </div>
+                    <div class="col-4">
+                        <span class="d-inline-block rounded-circle me-1"
+                            style="width: 12px; height: 12px; background: #dc3545;"></span>
+                        <small class="text-muted">Rejected</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Properties -->
+        <div class="col-lg-8">
+            <div class="dashboard-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0"><i class="bi bi-house me-2 text-primary"></i>My Properties</h5>
+                </div>
+
+                {% if properties %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Inquiries</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for property in properties %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if property.main_image %}
+                                        <img src="{{ property.main_image.url }}" class="rounded me-3"
+                                            style="width: 50px; height: 50px; object-fit: cover;">
+                                        {% else %}
+                                        <div class="rounded me-3 bg-light d-flex align-items-center justify-content-center"
+                                            style="width: 50px; height: 50px;">
+                                            <i class="bi bi-house text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <strong>{{ property.title|truncatechars:25 }}</strong>
+                                            <br><small class="text-muted">{{ property.get_city_display }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ property.formatted_price }}</td>
+                                <td>
+                                    <span class="badge badge-status {{ property.status }}">
+                                        {{ property.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ property.inquiries.count }}</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if property.status == 'approved' %}
+                                        <a href="{% url 'properties:property_detail' property.pk %}"
+                                            class="btn btn-outline-primary" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'properties:edit_property' property.pk %}"
+                                            class="btn btn-outline-secondary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'properties:delete_property' property.pk %}"
+                                            class="btn btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-house-add display-3 text-muted"></i>
+                    <h5 class="mt-3">No Properties Yet</h5>
+                    <p class="text-muted">Start by adding your first property listing.</p>
+                    <a href="{% url 'properties:add_property' %}" class="btn btn-gradient">
+                        <i class="bi bi-plus-circle me-2"></i>Add Property
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Inquiries Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="mb-0"><i class="bi bi-envelope me-2 text-primary"></i>Recent Inquiries</h5>
+                    {% if unread_inquiries > 0 %}
+                    <span class="badge bg-danger">{{ unread_inquiries }} New</span>
+                    {% endif %}
+                </div>
+
+                {% if inquiries %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Property</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inquiry in inquiries|slice:":10" %}
+                            <tr {% if not inquiry.is_read %}style="background: rgba(102, 126, 234, 0.05);" {% endif %}>
+                                <td>
+                                    <strong>{{ inquiry.name }}</strong>
+                                    <br><small class="text-muted">{{inquiry.email}}</small>
+                                </td>
+                                <td>{{ inquiry.property.title|truncatechars:25 }}</td>
+                                <td>{{ inquiry.message|truncatechars:40 }}</td>
+                                <td>{{ inquiry.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if inquiry.is_read %}
+                                    <span class="badge bg-secondary">Read</span>
+                                    {% else %}
+                                    <span class="badge bg-primary">New</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                        data-bs-target="#inquiryModal{{ inquiry.pk }}">
+                                        <i class="bi bi-eye"></i> View
+                                    </button>
+                                    {% if not inquiry.is_read %}
+                                    <a href="{% url 'properties:mark_inquiry_read' inquiry.pk %}"
+                                        class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-check"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <!-- Inquiry Modal -->
+                            <div class="modal fade" id="inquiryModal{{ inquiry.pk }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Inquiry Details</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>From:</strong> {{ inquiry.name }}</p>
+                                            <p><strong>Email:</strong> <a
+                                                    href="mailto:{{ inquiry.email }}">{{inquiry.email }}</a></p>
+                                            <p><strong>Phone:</strong> <a
+                                                    href="tel:{{ inquiry.phone }}">{{inquiry.phone}}</a></p>
+                                            <p><strong>Property:</strong> {{ inquiry.property.title }}</p>
+                                            <p><strong>Date:</strong> {{ inquiry.created_at|date:"M d, Y H:i" }}</p>
+                                            <hr>
+                                            <p><strong>Message:</strong></p>
+                                            <p class="text-muted">{{ inquiry.message }}</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <a href="mailto:{{ inquiry.email }}" class="btn btn-gradient">
+                                                <i class="bi bi-envelope me-2"></i>Reply via Email
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-envelope-open display-3 text-muted"></i>
+                    <h5 class="mt-3">No Inquiries Yet</h5>
+                    <p class="text-muted">Inquiries from interested buyers will appear here.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Property Status Chart
+    const ctx = document.getElementById('statusChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Rejected'],
+                datasets: [{
+                    data: [{{ status_data.approved }}, {{ status_data.pending }}, {{ status_data.rejected }}],
+    backgroundColor: [
+        '#28a745',
+        '#ffc107',
+        '#dc3545'
+    ],
+        borderWidth: 0,
+            hoverOffset: 10
+                }]
+            },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                plugins: {
+            legend: {
+                display: false
+            }
+        },
+        cutout: '70%'
+    }
+        });
+    }
+</script>
+{% endblock %}

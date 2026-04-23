@@ -1,0 +1,155 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}Add Property{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-plus-circle me-2"></i>Add New Property</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'properties:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'properties:dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Add Property</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="form-container">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <h5 class="mb-4"><i class="bi bi-info-circle me-2 text-primary"></i>Basic Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Property Title *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Property Details -->
+                    <h5 class="mb-4"><i class="bi bi-house me-2 text-primary"></i>Property Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Property Type *</label>
+                            {{ form.property_type }}
+                            {% if form.property_type.errors %}
+                            <div class="text-danger small">{{ form.property_type.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Price (₹) *</label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                            <div class="text-danger small">{{ form.price.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bedrooms *</label>
+                            {{ form.bedrooms }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bathrooms *</label>
+                            {{ form.bathrooms }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Area (sq.ft) *</label>
+                            {{ form.area }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Location -->
+                    <h5 class="mb-4"><i class="bi bi-geo-alt me-2 text-primary"></i>Location</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">City *</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                            <div class="text-danger small">{{ form.city.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Full Address *</label>
+                            {{ form.address }}
+                            {% if form.address.errors %}
+                            <div class="text-danger small">{{ form.address.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Property Images -->
+                    <h5 class="mb-4"><i class="bi bi-images me-2 text-primary"></i>Property Images</h5>
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>Upload up to 10 images. First image will be used as the
+                        main image.
+                    </div>
+
+                    {{ image_formset.management_form }}
+                    <div id="image-formset">
+                        {% for image_form in image_formset %}
+                        <div class="row g-3 mb-3 image-form-row">
+                            <div class="col-md-6">
+                                {{ image_form.image }}
+                            </div>
+                            <div class="col-md-5">
+                                {{ image_form.caption }}
+                            </div>
+                            <div class="col-md-1 d-flex align-items-center">
+                                {% if image_form.instance.pk %}
+                                <div class="form-check">
+                                    {{ image_form.DELETE }}
+                                    <label class="form-check-label text-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Submit -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-gradient btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Submit Property
+                        </button>
+                        <a href="{% url 'properties:dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </a>
+                    </div>
+
+                    <div class="alert alert-warning mt-4">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Your property will be reviewed by admin before it appears on the listings.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

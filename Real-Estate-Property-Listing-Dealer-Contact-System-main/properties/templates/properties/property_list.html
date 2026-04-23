@@ -1,0 +1,199 @@
+{% extends 'properties/base.html' %}
+{% load static %}
+
+{% block title %}Browse Properties{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-building me-2"></i>Browse Properties</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'properties:home' %}">Home</a></li>
+                <li class="breadcrumb-item active">Properties</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="dashboard-card sticky-top" style="top: 100px; z-index: 1;">
+                <h5 class="mb-4"><i class="bi bi-funnel me-2"></i>Filter Properties</h5>
+                <form method="get" action="{% url 'properties:property_list' %}">
+                    <div class="mb-3">
+                        <label class="form-label">Keyword</label>
+                        {{ search_form.keyword }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">City</label>
+                        {{ search_form.city }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Property Type</label>
+                        {{ search_form.property_type }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Min Price (₹)</label>
+                        {{ search_form.min_price }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Max Price (₹)</label>
+                        {{ search_form.max_price }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Bedrooms</label>
+                        {{ search_form.bedrooms }}
+                    </div>
+                    <button type="submit" class="btn btn-gradient w-100 mb-2">
+                        <i class="bi bi-search me-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'properties:property_list' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle me-2"></i>Clear Filters
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Properties Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p class="mb-0 text-muted">
+                    <strong>{{ total_results }}</strong> properties found
+                </p>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeView('grid')">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeView('list')">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            {% if properties %}
+            <div class="row g-4" id="properties-container">
+                {% for property in properties %}
+                <div class="col-md-6 col-lg-4 property-item">
+                    <div class="property-card h-100">
+                        <div class="card-img-wrapper">
+                            {% if property.is_featured %}
+                            <span class="badge-featured"><i class="bi bi-star-fill me-1"></i>Featured</span>
+                            {% endif %}
+                            <span class="property-type">{{ property.get_property_type_display }}</span>
+                            {% if property.main_image %}
+                            <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&h=300&fit=crop"
+                                class="card-img-top" alt="{{ property.title }}">
+                            {% endif %}
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="property-title">{{ property.title }}</h5>
+                            <p class="property-location">
+                                <i class="bi bi-geo-alt me-1"></i>{{ property.get_city_display }}
+                            </p>
+                            <div class="property-features">
+                                <span class="feature-item"><i class="bi bi-door-open"></i> {{ property.bedrooms }}
+                                    Beds</span>
+                                <span class="feature-item"><i class="bi bi-droplet"></i> {{ property.bathrooms }}
+                                    Baths</span>
+                                <span class="feature-item"><i class="bi bi-rulers"></i> {{ property.area }} sqft</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="property-price">{{ property.formatted_price }}</span>
+                                <a href="{% url 'properties:property_detail' property.pk %}"
+                                    class="btn btn-outline-gradient btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{
+                            num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-double-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-building display-1 text-muted"></i>
+                <h3 class="mt-4">No Properties Found</h3>
+                <p class="text-muted">Try adjusting your search filters or browse all properties.</p>
+                <a href="{% url 'properties:property_list' %}" class="btn btn-gradient">
+                    <i class="bi bi-arrow-repeat me-2"></i>Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-link {
+        border: none;
+        margin: 0 3px;
+        border-radius: 8px;
+        color: var(--text-dark);
+    }
+
+    .page-item.active .page-link {
+        background: var(--primary-gradient);
+        border: none;
+    }
+
+    .page-link:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
